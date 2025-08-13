@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { X, Save, Lightbulb, Tag, Target } from 'lucide-react';
 import { databaseService, ContentIdea } from '../../services/databaseService';
+import { useCollaboration } from '../../contexts/CollaborationContext';
 
 interface IdeaCaptureProps {
   onClose: () => void;
