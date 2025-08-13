@@ -74,7 +74,7 @@ const QuickActions = () => {
           >
             <div className="flex items-center space-x-3">
               <div className={`w-8 h-8 sm:w-10 sm:h-10 ${actions[4].color} rounded-xl flex items-center justify-center group-hover:scale-105 transition-transform duration-250`}>
-                <actions[4].icon className="w-5 h-5 text-white" />
+                {React.createElement(actions[4].icon, { className: "w-5 h-5 text-white" })}
               </div>
               <div>
                 <h3 className="text-sm sm:text-base font-medium text-neutral-900 mb-1">{actions[4].label}</h3>
