@@ -180,9 +180,11 @@ const Calendar = () => {
 
       {/* Calendar Grid */}
       <div className="bg-white rounded-2xl shadow-soft border border-neutral-100 overflow-hidden">
-        <CalendarGrid 
-          view={view} 
-          currentDate={currentDate} 
+        <CalendarGrid
+          view={view}
+          currentDate={currentDate}
+          events={events}
+          loading={loading}
           onDateClick={handleOpenNewContentModal}
         />
       </div>
