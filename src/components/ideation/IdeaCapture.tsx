@@ -40,6 +40,27 @@ const IdeaCapture: React.FC<IdeaCaptureProps> = ({ onClose, onSave }) => {
 
       if (savedIdea) {
         console.log('Idea saved successfully:', savedIdea);
+
+        // Add collaboration activity
+        if (currentUser) {
+          addActivity({
+            userId: currentUser.id,
+            userName: currentUser.name,
+            type: 'idea_created',
+            description: `Created new idea: "${savedIdea.title}"`,
+            targetId: savedIdea.id,
+            targetTitle: savedIdea.title,
+          });
+
+          // Add notification for team
+          addNotification({
+            title: 'New Idea Created',
+            message: `${currentUser.name} created a new idea: "${savedIdea.title}"`,
+            type: 'success',
+            actionUrl: '/ideation',
+          });
+        }
+
         if (onSave) onSave(savedIdea);
         onClose();
       } else {
