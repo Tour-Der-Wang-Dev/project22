@@ -6,6 +6,11 @@ import TopicClusters from '../components/ideation/TopicClusters';
 
 const Ideation = () => {
   const [showCapture, setShowCapture] = useState(false);
+  const [refreshTrigger, setRefreshTrigger] = useState(0);
+
+  const handleIdeaSaved = () => {
+    setRefreshTrigger(prev => prev + 1);
+  };
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
