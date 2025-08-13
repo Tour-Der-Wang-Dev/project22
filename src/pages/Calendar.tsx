@@ -4,6 +4,7 @@ import { addMonths, subMonths, format } from 'date-fns';
 import CalendarGrid from '../components/calendar/CalendarGrid';
 import ContentCard from '../components/calendar/ContentCard';
 import { databaseService, CalendarEvent } from '../services/databaseService';
+import { useCollaboration } from '../contexts/CollaborationContext';
 
 const Calendar = () => {
   const [view, setView] = useState<'month' | 'week' | 'day'>('month');
