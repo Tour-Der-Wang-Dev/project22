@@ -4,6 +4,7 @@ import QuickActions from '../components/dashboard/QuickActions';
 import RecentActivity from '../components/dashboard/RecentActivity';
 import ContentPillars from '../components/dashboard/ContentPillars';
 import UpcomingDeadlines from '../components/dashboard/UpcomingDeadlines';
+import FunctionalityTest from '../components/testing/FunctionalityTest';
 import { runDatabaseTests } from '../utils/testDatabase';
 
 const Dashboard = () => {
