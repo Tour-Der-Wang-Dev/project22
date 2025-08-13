@@ -71,6 +71,32 @@ const Dashboard = () => {
         <div className="space-y-6 lg:space-y-8">
           <UpcomingDeadlines />
           <RecentActivity />
+
+          {/* Development Testing Section */}
+          <div className="bg-white rounded-2xl p-6 shadow-soft border border-neutral-100">
+            <div className="flex items-center justify-between mb-4">
+              <div className="flex items-center space-x-3">
+                <div className="w-10 h-10 bg-blue-100 rounded-xl flex items-center justify-center">
+                  <Database className="w-5 h-5 text-blue-600" />
+                </div>
+                <div>
+                  <h2 className="text-lg font-semibold text-neutral-900">Database Testing</h2>
+                  <p className="text-sm text-neutral-600">Verify CRUD operations and connectivity</p>
+                </div>
+              </div>
+              <button
+                onClick={runDatabaseTests}
+                className="bg-blue-600 text-white px-4 py-2 rounded-xl font-medium hover:bg-blue-700 transition-colors duration-200 flex items-center space-x-2"
+              >
+                <Database className="w-4 h-4" />
+                <span>Run Tests</span>
+              </button>
+            </div>
+            <div className="text-sm text-neutral-600">
+              <p>Click "Run Tests" to verify all database operations are working correctly.</p>
+              <p className="mt-1">Check browser console (F12) for detailed test results.</p>
+            </div>
+          </div>
         </div>
       </div>
     </div>
