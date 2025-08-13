@@ -80,6 +80,7 @@ const CalendarGrid: React.FC<CalendarGridProps> = ({ view, currentDate, events =
                 date={day}
                 isCurrentMonth={isCurrentMonth}
                 isToday={isToday}
+                events={getEventsForDate(day)}
                 onDateClick={onDateClick}
                 onContentDrop={(content) => {
                   console.log('Content dropped on', format(day, 'yyyy-MM-dd'), content);
