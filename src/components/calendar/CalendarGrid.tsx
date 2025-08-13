@@ -174,7 +174,7 @@ interface CalendarDayProps {
   onContentDrop?: (content: any) => void;
 }
 
-const CalendarDay: React.FC<CalendarDayProps> = ({ date, isCurrentMonth, isToday, onDateClick, onContentDrop }) => {
+const CalendarDay: React.FC<CalendarDayProps> = ({ date, isCurrentMonth, isToday, events = [], onDateClick, onContentDrop }) => {
   const [{ isOver }, drop] = useDrop({
     accept: 'content',
     drop: (item) => {
@@ -187,11 +187,15 @@ const CalendarDay: React.FC<CalendarDayProps> = ({ date, isCurrentMonth, isToday
     }),
   });
 
-  const sampleContent = date.getDate() % 7 === 0 && isCurrentMonth ? {
-    title: 'Blog Post',
-    type: 'blog',
-    time: '2:00 PM',
-  } : null;
+  const getEventColor = (type: string) => {
+    switch (type) {
+      case 'content': return 'bg-sage/10 text-sage border-sage/20';
+      case 'meeting': return 'bg-warm-blue/10 text-warm-blue border-warm-blue/20';
+      case 'deadline': return 'bg-muted-rose/10 text-muted-rose border-muted-rose/20';
+      case 'campaign': return 'bg-dusty-purple/10 text-dusty-purple border-dusty-purple/20';
+      default: return 'bg-neutral-100 text-neutral-600 border-neutral-200';
+    }
+  };
 
   return (
     <div
