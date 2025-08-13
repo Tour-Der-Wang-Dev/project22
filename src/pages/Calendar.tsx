@@ -21,6 +21,7 @@ const Calendar = () => {
     scheduledDate: '',
     scheduledTime: '09:00'
   });
+  const { currentUser, addActivity, addNotification } = useCollaboration();
 
   const viewButtons = [
     { key: 'month', label: 'Month', icon: Grid3X3 },
