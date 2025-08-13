@@ -80,20 +80,36 @@ const Calendar = () => {
     });
   };
 
-  const handleCreateContent = () => {
+  const handleCreateContent = async () => {
     if (!newContentData.title.trim()) {
       alert('Please enter a content title');
       return;
     }
-    
-    console.log('Creating content:', {
-      ...newContentData,
-      scheduledDateTime: `${newContentData.scheduledDate} ${newContentData.scheduledTime}`
-    });
-    
-    // Here you would typically save to your state management or API
-    alert('Content scheduled successfully!');
-    handleCloseModal();
+
+    setLoading(true);
+    try {
+      const eventData: Omit<CalendarEvent, 'id' | 'created_at' | 'updated_at'> = {
+        title: newContentData.title,
+        description: newContentData.description,
+        start_date: `${newContentData.scheduledDate}T${newContentData.scheduledTime}:00`,
+        type: newContentData.type as any,
+      };
+
+      const createdEvent = await databaseService.createEvent(eventData);
+
+      if (createdEvent) {
+        alert('Content scheduled successfully!');
+        await loadEvents(); // Reload events to show the new one
+        handleCloseModal();
+      } else {
+        alert('Failed to schedule content. Please try again.');
+      }
+    } catch (error) {
+      console.error('Error creating content:', error);
+      alert('Failed to schedule content. Please try again.');
+    } finally {
+      setLoading(false);
+    }
   };
   return (
     <>
