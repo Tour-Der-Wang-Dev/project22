@@ -27,6 +27,25 @@ const Calendar = () => {
     { key: 'day', label: 'Day', icon: CalendarIcon },
   ];
 
+  // Load events when component mounts or date changes
+  useEffect(() => {
+    loadEvents();
+  }, [currentDate]);
+
+  const loadEvents = async () => {
+    setLoading(true);
+    try {
+      const startDate = format(new Date(currentDate.getFullYear(), currentDate.getMonth(), 1), 'yyyy-MM-dd');
+      const endDate = format(new Date(currentDate.getFullYear(), currentDate.getMonth() + 1, 0), 'yyyy-MM-dd');
+      const eventsData = await databaseService.getEvents(startDate, endDate);
+      setEvents(eventsData);
+    } catch (error) {
+      console.error('Failed to load events:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
   const navigateMonth = (direction: 'prev' | 'next') => {
     setCurrentDate(prev => direction === 'next' ? addMonths(prev, 1) : subMonths(prev, 1));
   };
