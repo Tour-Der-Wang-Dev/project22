@@ -150,12 +150,13 @@ const IdeaCapture: React.FC<IdeaCaptureProps> = ({ onClose, onSave }) => {
           >
             Cancel
           </button>
-          <button 
+          <button
             onClick={handleSave}
-            className="bg-sage text-white px-6 py-3 rounded-xl font-medium hover:bg-sage/90 transition-colors duration-200 flex items-center space-x-2 shadow-soft"
+            disabled={loading}
+            className="bg-sage text-white px-6 py-3 rounded-xl font-medium hover:bg-sage/90 transition-colors duration-200 flex items-center space-x-2 shadow-soft disabled:opacity-50 disabled:cursor-not-allowed"
           >
             <Save className="w-4 h-4" />
-            <span>Save Idea</span>
+            <span>{loading ? 'Saving...' : 'Save Idea'}</span>
           </button>
         </div>
       </div>
