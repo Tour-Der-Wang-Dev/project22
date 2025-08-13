@@ -1,10 +1,21 @@
 import React, { useState } from 'react';
 import { useDrop } from 'react-dnd';
-import { format, addDays, startOfWeek, endOfWeek, eachDayOfInterval } from 'date-fns';
+import { format, addDays, startOfWeek, endOfWeek, eachDayOfInterval, isSameDay } from 'date-fns';
+
+interface CalendarEvent {
+  id?: string;
+  title: string;
+  description?: string;
+  start_date: string;
+  end_date?: string;
+  type: 'content' | 'meeting' | 'deadline' | 'campaign';
+}
 
 interface CalendarGridProps {
   view: 'month' | 'week' | 'day';
   currentDate: Date;
+  events?: CalendarEvent[];
+  loading?: boolean;
   onDateClick?: (date: Date) => void;
 }
 
