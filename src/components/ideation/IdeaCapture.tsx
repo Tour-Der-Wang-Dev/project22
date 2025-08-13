@@ -1,8 +1,10 @@
 import React, { useState } from 'react';
 import { X, Save, Lightbulb, Tag, Target } from 'lucide-react';
+import { databaseService, ContentIdea } from '../../services/databaseService';
 
 interface IdeaCaptureProps {
   onClose: () => void;
+  onSave?: (idea: ContentIdea) => void;
 }
 
 const IdeaCapture: React.FC<IdeaCaptureProps> = ({ onClose }) => {
