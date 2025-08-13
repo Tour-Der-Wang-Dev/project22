@@ -15,6 +15,7 @@ const IdeaCapture: React.FC<IdeaCaptureProps> = ({ onClose, onSave }) => {
   const [category, setCategory] = useState('');
   const [priority, setPriority] = useState<'low' | 'medium' | 'high'>('medium');
   const [loading, setLoading] = useState(false);
+  const { currentUser, addActivity, addNotification } = useCollaboration();
 
   const categories = ['Technology', 'Marketing', 'Product', 'Industry Insights', 'Community', 'Productivity'];
 
