@@ -98,6 +98,9 @@ const Dashboard = () => {
               <p className="mt-1">Check browser console (F12) for detailed test results.</p>
             </div>
           </div>
+
+          {/* Functionality Testing */}
+          <FunctionalityTest />
         </div>
       </div>
     </div>
