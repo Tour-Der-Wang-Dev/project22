@@ -169,6 +169,7 @@ interface CalendarDayProps {
   date: Date;
   isCurrentMonth: boolean;
   isToday: boolean;
+  events?: CalendarEvent[];
   onDateClick?: (date: Date) => void;
   onContentDrop?: (content: any) => void;
 }
