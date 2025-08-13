@@ -118,6 +118,11 @@ class AyrshareService {
   }
 
   async getTrendingTopics(platform?: string) {
+    if (!this.apiKey) {
+      // Return mock data when no API key is configured
+      return this.getMockTrendingTopics(platform);
+    }
+
     // Note: This would depend on Ayrshare's actual trending topics endpoint
     // For now, we'll simulate this functionality
     const endpoint = platform ? `/trending?platform=${platform}` : '/trending';
