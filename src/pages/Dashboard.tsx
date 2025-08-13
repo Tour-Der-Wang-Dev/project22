@@ -1,9 +1,10 @@
 import React from 'react';
-import { Calendar, Lightbulb, Target, TrendingUp, Clock, Users } from 'lucide-react';
+import { Calendar, Lightbulb, Target, TrendingUp, Clock, Users, Database } from 'lucide-react';
 import QuickActions from '../components/dashboard/QuickActions';
 import RecentActivity from '../components/dashboard/RecentActivity';
 import ContentPillars from '../components/dashboard/ContentPillars';
 import UpcomingDeadlines from '../components/dashboard/UpcomingDeadlines';
+import { runDatabaseTests } from '../utils/testDatabase';
 
 const Dashboard = () => {
   return (
