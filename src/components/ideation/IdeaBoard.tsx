@@ -40,16 +40,18 @@ const IdeaBoard: React.FC<IdeaBoardProps> = ({ refreshTrigger = 0 }) => {
     }
   };
 
-  const getStageColor = (stage: string) => {
-    switch (stage) {
-      case 'idea':
-        return 'bg-neutral-100 text-neutral-600';
+  const getStageColor = (status: string) => {
+    switch (status) {
       case 'research':
         return 'bg-blue-100 text-blue-600';
       case 'outline':
         return 'bg-purple-100 text-purple-600';
       case 'draft':
         return 'bg-sage/10 text-sage';
+      case 'review':
+        return 'bg-amber-100 text-amber-600';
+      case 'published':
+        return 'bg-emerald-100 text-emerald-600';
       default:
         return 'bg-neutral-100 text-neutral-600';
     }
