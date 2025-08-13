@@ -68,6 +68,29 @@ class AyrshareService {
   }
 
   async getConnectedAccounts() {
+    if (!this.apiKey) {
+      // Return mock data when no API key is configured
+      return [
+        {
+          id: '1',
+          platform: 'twitter',
+          username: '@yourcompany',
+          profileImage: 'https://images.pexels.com/photos/267350/pexels-photo-267350.jpeg?auto=compress&cs=tinysrgb&w=100',
+        },
+        {
+          id: '2',
+          platform: 'linkedin',
+          username: 'Your Company',
+          profileImage: 'https://images.pexels.com/photos/267350/pexels-photo-267350.jpeg?auto=compress&cs=tinysrgb&w=100',
+        },
+        {
+          id: '3',
+          platform: 'instagram',
+          username: '@yourcompany',
+          profileImage: 'https://images.pexels.com/photos/267350/pexels-photo-267350.jpeg?auto=compress&cs=tinysrgb&w=100',
+        },
+      ];
+    }
     return this.makeRequest('/profiles');
   }
 
@@ -95,6 +118,11 @@ class AyrshareService {
   }
 
   async getTrendingTopics(platform?: string) {
+    if (!this.apiKey) {
+      // Return mock data when no API key is configured
+      return this.getMockTrendingTopics(platform);
+    }
+
     // Note: This would depend on Ayrshare's actual trending topics endpoint
     // For now, we'll simulate this functionality
     const endpoint = platform ? `/trending?platform=${platform}` : '/trending';

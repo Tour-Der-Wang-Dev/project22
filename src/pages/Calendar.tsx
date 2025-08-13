@@ -1,28 +1,52 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { ChevronLeft, ChevronRight, Plus, Grid3X3, List, Calendar as CalendarIcon, Filter, X } from 'lucide-react';
 import { addMonths, subMonths, format } from 'date-fns';
 import CalendarGrid from '../components/calendar/CalendarGrid';
 import ContentCard from '../components/calendar/ContentCard';
+import { databaseService, CalendarEvent } from '../services/databaseService';
+import { useCollaboration } from '../contexts/CollaborationContext';
 
 const Calendar = () => {
   const [view, setView] = useState<'month' | 'week' | 'day'>('month');
   const [currentDate, setCurrentDate] = useState(new Date());
   const [showNewContentModal, setShowNewContentModal] = useState(false);
   const [selectedDate, setSelectedDate] = useState<Date | null>(null);
+  const [events, setEvents] = useState<CalendarEvent[]>([]);
+  const [loading, setLoading] = useState(false);
   const [newContentData, setNewContentData] = useState({
     title: '',
     description: '',
-    type: 'blog',
+    type: 'content',
     pillar: '',
     scheduledDate: '',
     scheduledTime: '09:00'
   });
+  const { currentUser, addActivity, addNotification } = useCollaboration();
 
   const viewButtons = [
     { key: 'month', label: 'Month', icon: Grid3X3 },
     { key: 'week', label: 'Week', icon: List },
     { key: 'day', label: 'Day', icon: CalendarIcon },
   ];
+
+  // Load events when component mounts or date changes
+  useEffect(() => {
+    loadEvents();
+  }, [currentDate]);
+
+  const loadEvents = async () => {
+    setLoading(true);
+    try {
+      const startDate = format(new Date(currentDate.getFullYear(), currentDate.getMonth(), 1), 'yyyy-MM-dd');
+      const endDate = format(new Date(currentDate.getFullYear(), currentDate.getMonth() + 1, 0), 'yyyy-MM-dd');
+      const eventsData = await databaseService.getEvents(startDate, endDate);
+      setEvents(eventsData);
+    } catch (error) {
+      console.error('Failed to load events:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const navigateMonth = (direction: 'prev' | 'next') => {
     setCurrentDate(prev => direction === 'next' ? addMonths(prev, 1) : subMonths(prev, 1));
@@ -58,20 +82,56 @@ const Calendar = () => {
     });
   };
 
-  const handleCreateContent = () => {
+  const handleCreateContent = async () => {
     if (!newContentData.title.trim()) {
       alert('Please enter a content title');
       return;
     }
-    
-    console.log('Creating content:', {
-      ...newContentData,
-      scheduledDateTime: `${newContentData.scheduledDate} ${newContentData.scheduledTime}`
-    });
-    
-    // Here you would typically save to your state management or API
-    alert('Content scheduled successfully!');
-    handleCloseModal();
+
+    setLoading(true);
+    try {
+      const eventData: Omit<CalendarEvent, 'id' | 'created_at' | 'updated_at'> = {
+        title: newContentData.title,
+        description: newContentData.description,
+        start_date: `${newContentData.scheduledDate}T${newContentData.scheduledTime}:00`,
+        type: newContentData.type as any,
+      };
+
+      const createdEvent = await databaseService.createEvent(eventData);
+
+      if (createdEvent) {
+        // Add collaboration activity
+        if (currentUser) {
+          addActivity({
+            userId: currentUser.id,
+            userName: currentUser.name,
+            type: 'event_created',
+            description: `Scheduled new content: "${createdEvent.title}"`,
+            targetId: createdEvent.id,
+            targetTitle: createdEvent.title,
+          });
+
+          // Add notification for team
+          addNotification({
+            title: 'Content Scheduled',
+            message: `${currentUser.name} scheduled new content: "${createdEvent.title}"`,
+            type: 'success',
+            actionUrl: '/calendar',
+          });
+        }
+
+        alert('Content scheduled successfully!');
+        await loadEvents(); // Reload events to show the new one
+        handleCloseModal();
+      } else {
+        alert('Failed to schedule content. Please try again.');
+      }
+    } catch (error) {
+      console.error('Error creating content:', error);
+      alert('Failed to schedule content. Please try again.');
+    } finally {
+      setLoading(false);
+    }
   };
   return (
     <>
@@ -142,9 +202,11 @@ const Calendar = () => {
 
       {/* Calendar Grid */}
       <div className="bg-white rounded-2xl shadow-soft border border-neutral-100 overflow-hidden">
-        <CalendarGrid 
-          view={view} 
-          currentDate={currentDate} 
+        <CalendarGrid
+          view={view}
+          currentDate={currentDate}
+          events={events}
+          loading={loading}
           onDateClick={handleOpenNewContentModal}
         />
       </div>

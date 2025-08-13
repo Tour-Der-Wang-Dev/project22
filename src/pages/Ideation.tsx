@@ -6,6 +6,11 @@ import TopicClusters from '../components/ideation/TopicClusters';
 
 const Ideation = () => {
   const [showCapture, setShowCapture] = useState(false);
+  const [refreshTrigger, setRefreshTrigger] = useState(0);
+
+  const handleIdeaSaved = () => {
+    setRefreshTrigger(prev => prev + 1);
+  };
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
@@ -85,7 +90,7 @@ const Ideation = () => {
       {/* Main Content */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 lg:gap-8">
         <div className="lg:col-span-2">
-          <IdeaBoard />
+          <IdeaBoard refreshTrigger={refreshTrigger} />
         </div>
         <div className="mt-6 lg:mt-0">
           <TopicClusters />
@@ -94,7 +99,10 @@ const Ideation = () => {
 
       {/* Idea Capture Modal */}
       {showCapture && (
-        <IdeaCapture onClose={() => setShowCapture(false)} />
+        <IdeaCapture
+          onClose={() => setShowCapture(false)}
+          onSave={handleIdeaSaved}
+        />
       )}
     </div>
   );

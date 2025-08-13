@@ -1,38 +1,77 @@
 import React, { useState } from 'react';
 import { X, Save, Lightbulb, Tag, Target } from 'lucide-react';
+import { databaseService, ContentIdea } from '../../services/databaseService';
+import { useCollaboration } from '../../contexts/CollaborationContext';
 
 interface IdeaCaptureProps {
   onClose: () => void;
+  onSave?: (idea: ContentIdea) => void;
 }
 
-const IdeaCapture: React.FC<IdeaCaptureProps> = ({ onClose }) => {
+const IdeaCapture: React.FC<IdeaCaptureProps> = ({ onClose, onSave }) => {
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const [tags, setTags] = useState('');
-  const [pillar, setPillar] = useState('');
-  const [priority, setPriority] = useState('medium');
+  const [category, setCategory] = useState('');
+  const [priority, setPriority] = useState<'low' | 'medium' | 'high'>('medium');
+  const [loading, setLoading] = useState(false);
+  const { currentUser, addActivity, addNotification } = useCollaboration();
 
-  const pillars = ['Thought Leadership', 'Product Education', 'Industry Insights', 'Community Building'];
+  const categories = ['Technology', 'Marketing', 'Product', 'Industry Insights', 'Community', 'Productivity'];
 
-  const handleSave = () => {
+  const handleSave = async () => {
     if (!title.trim()) {
       alert('Please enter a title for your idea');
       return;
     }
-    
-    const newIdea = {
-      title,
-      description,
-      tags: tags.split(',').map(tag => tag.trim()).filter(Boolean),
-      pillar,
-      priority,
-      createdAt: new Date().toISOString(),
-    };
-    
-    console.log('Saving new idea:', newIdea);
-    // Here you would typically save to your state management or API
-    
-    onClose();
+
+    setLoading(true);
+    try {
+      const ideaData: Omit<ContentIdea, 'id' | 'created_at' | 'updated_at'> = {
+        title: title.trim(),
+        description: description.trim(),
+        category: category || 'General',
+        priority,
+        status: 'research',
+        tags: tags.split(',').map(tag => tag.trim()).filter(Boolean),
+      };
+
+      const savedIdea = await databaseService.createIdea(ideaData);
+
+      if (savedIdea) {
+        console.log('Idea saved successfully:', savedIdea);
+
+        // Add collaboration activity
+        if (currentUser) {
+          addActivity({
+            userId: currentUser.id,
+            userName: currentUser.name,
+            type: 'idea_created',
+            description: `Created new idea: "${savedIdea.title}"`,
+            targetId: savedIdea.id,
+            targetTitle: savedIdea.title,
+          });
+
+          // Add notification for team
+          addNotification({
+            title: 'New Idea Created',
+            message: `${currentUser.name} created a new idea: "${savedIdea.title}"`,
+            type: 'success',
+            actionUrl: '/ideation',
+          });
+        }
+
+        if (onSave) onSave(savedIdea);
+        onClose();
+      } else {
+        alert('Failed to save idea. Please try again.');
+      }
+    } catch (error) {
+      console.error('Error saving idea:', error);
+      alert('Failed to save idea. Please try again.');
+    } finally {
+      setLoading(false);
+    }
   };
   return (
     <div className="fixed inset-0 bg-black/20 backdrop-blur-sm flex items-center justify-center z-50 p-4">
@@ -83,16 +122,16 @@ const IdeaCapture: React.FC<IdeaCaptureProps> = ({ onClose }) => {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div>
               <label className="block text-sm font-medium text-neutral-700 mb-2">
-                Content Pillar
+                Category
               </label>
               <select
-                value={pillar}
-                onChange={(e) => setPillar(e.target.value)}
+                value={category}
+                onChange={(e) => setCategory(e.target.value)}
                 className="w-full px-4 py-3 border border-neutral-200 rounded-xl focus:ring-2 focus:ring-sage/20 focus:border-sage transition-all duration-200"
               >
-                <option value="">Select pillar...</option>
-                {pillars.map((p) => (
-                  <option key={p} value={p}>{p}</option>
+                <option value="">Select category...</option>
+                {categories.map((c) => (
+                  <option key={c} value={c}>{c}</option>
                 ))}
               </select>
             </div>
@@ -134,12 +173,13 @@ const IdeaCapture: React.FC<IdeaCaptureProps> = ({ onClose }) => {
           >
             Cancel
           </button>
-          <button 
+          <button
             onClick={handleSave}
-            className="bg-sage text-white px-6 py-3 rounded-xl font-medium hover:bg-sage/90 transition-colors duration-200 flex items-center space-x-2 shadow-soft"
+            disabled={loading}
+            className="bg-sage text-white px-6 py-3 rounded-xl font-medium hover:bg-sage/90 transition-colors duration-200 flex items-center space-x-2 shadow-soft disabled:opacity-50 disabled:cursor-not-allowed"
           >
             <Save className="w-4 h-4" />
-            <span>Save Idea</span>
+            <span>{loading ? 'Saving...' : 'Save Idea'}</span>
           </button>
         </div>
       </div>

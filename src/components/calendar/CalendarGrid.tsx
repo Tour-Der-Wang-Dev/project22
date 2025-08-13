@@ -1,15 +1,33 @@
 import React, { useState } from 'react';
 import { useDrop } from 'react-dnd';
-import { format, addDays, startOfWeek, endOfWeek, eachDayOfInterval } from 'date-fns';
+import { format, addDays, startOfWeek, endOfWeek, eachDayOfInterval, isSameDay } from 'date-fns';
+
+interface CalendarEvent {
+  id?: string;
+  title: string;
+  description?: string;
+  start_date: string;
+  end_date?: string;
+  type: 'content' | 'meeting' | 'deadline' | 'campaign';
+}
 
 interface CalendarGridProps {
   view: 'month' | 'week' | 'day';
   currentDate: Date;
+  events?: CalendarEvent[];
+  loading?: boolean;
   onDateClick?: (date: Date) => void;
 }
 
-const CalendarGrid: React.FC<CalendarGridProps> = ({ view, currentDate, onDateClick }) => {
+const CalendarGrid: React.FC<CalendarGridProps> = ({ view, currentDate, events = [], loading = false, onDateClick }) => {
   const [draggedContent, setDraggedContent] = useState<any>(null);
+
+  const getEventsForDate = (date: Date): CalendarEvent[] => {
+    return events.filter(event => {
+      const eventDate = new Date(event.start_date);
+      return isSameDay(eventDate, date);
+    });
+  };
 
   const getDaysInMonth = (date: Date) => {
     const year = date.getFullYear();
@@ -62,6 +80,7 @@ const CalendarGrid: React.FC<CalendarGridProps> = ({ view, currentDate, onDateCl
                 date={day}
                 isCurrentMonth={isCurrentMonth}
                 isToday={isToday}
+                events={getEventsForDate(day)}
                 onDateClick={onDateClick}
                 onContentDrop={(content) => {
                   console.log('Content dropped on', format(day, 'yyyy-MM-dd'), content);
@@ -150,11 +169,12 @@ interface CalendarDayProps {
   date: Date;
   isCurrentMonth: boolean;
   isToday: boolean;
+  events?: CalendarEvent[];
   onDateClick?: (date: Date) => void;
   onContentDrop?: (content: any) => void;
 }
 
-const CalendarDay: React.FC<CalendarDayProps> = ({ date, isCurrentMonth, isToday, onDateClick, onContentDrop }) => {
+const CalendarDay: React.FC<CalendarDayProps> = ({ date, isCurrentMonth, isToday, events = [], onDateClick, onContentDrop }) => {
   const [{ isOver }, drop] = useDrop({
     accept: 'content',
     drop: (item) => {
@@ -167,11 +187,15 @@ const CalendarDay: React.FC<CalendarDayProps> = ({ date, isCurrentMonth, isToday
     }),
   });
 
-  const sampleContent = date.getDate() % 7 === 0 && isCurrentMonth ? {
-    title: 'Blog Post',
-    type: 'blog',
-    time: '2:00 PM',
-  } : null;
+  const getEventColor = (type: string) => {
+    switch (type) {
+      case 'content': return 'bg-sage/10 text-sage border-sage/20';
+      case 'meeting': return 'bg-warm-blue/10 text-warm-blue border-warm-blue/20';
+      case 'deadline': return 'bg-muted-rose/10 text-muted-rose border-muted-rose/20';
+      case 'campaign': return 'bg-dusty-purple/10 text-dusty-purple border-dusty-purple/20';
+      default: return 'bg-neutral-100 text-neutral-600 border-neutral-200';
+    }
+  };
 
   return (
     <div
@@ -195,10 +219,21 @@ const CalendarDay: React.FC<CalendarDayProps> = ({ date, isCurrentMonth, isToday
         {date.getDate()}
       </div>
 
-      {sampleContent && (
-        <div className="bg-sage/10 text-sage p-1 sm:p-2 rounded-lg text-xs mb-2 border border-sage/20 cursor-pointer hover:bg-sage/20 transition-colors duration-200">
-          <div className="font-medium">{sampleContent.title}</div>
-          <div className="text-sage/70 hidden sm:block">{sampleContent.time}</div>
+      {events.slice(0, 3).map((event, index) => (
+        <div
+          key={event.id || index}
+          className={`p-1 sm:p-2 rounded-lg text-xs mb-1 border cursor-pointer hover:opacity-80 transition-all duration-200 ${getEventColor(event.type)}`}
+        >
+          <div className="font-medium truncate">{event.title}</div>
+          <div className="opacity-70 hidden sm:block text-xs">
+            {format(new Date(event.start_date), 'h:mm a')}
+          </div>
+        </div>
+      ))}
+
+      {events.length > 3 && (
+        <div className="text-xs text-neutral-500 mt-1 cursor-pointer hover:text-neutral-700">
+          +{events.length - 3} more
         </div>
       )}
     </div>
