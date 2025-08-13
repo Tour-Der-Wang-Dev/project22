@@ -1,9 +1,10 @@
 import React from 'react';
-import { Users, MessageCircle, Clock, Plus } from 'lucide-react';
+import { Users, MessageCircle, Clock, Plus, Zap } from 'lucide-react';
 import TeamMembers from '../components/collaboration/TeamMembers';
 import RecentCollaboration from '../components/collaboration/RecentCollaboration';
 import SharedProjects from '../components/collaboration/SharedProjects';
 import ActivityFeed from '../components/collaboration/ActivityFeed';
+import { useCollaboration } from '../contexts/CollaborationContext';
 
 const Collaboration = () => {
   return (
