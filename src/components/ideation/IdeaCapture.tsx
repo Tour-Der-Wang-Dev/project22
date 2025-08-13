@@ -15,27 +15,40 @@ const IdeaCapture: React.FC<IdeaCaptureProps> = ({ onClose, onSave }) => {
   const [priority, setPriority] = useState<'low' | 'medium' | 'high'>('medium');
   const [loading, setLoading] = useState(false);
 
-  const pillars = ['Thought Leadership', 'Product Education', 'Industry Insights', 'Community Building'];
+  const categories = ['Technology', 'Marketing', 'Product', 'Industry Insights', 'Community', 'Productivity'];
 
-  const handleSave = () => {
+  const handleSave = async () => {
     if (!title.trim()) {
       alert('Please enter a title for your idea');
       return;
     }
-    
-    const newIdea = {
-      title,
-      description,
-      tags: tags.split(',').map(tag => tag.trim()).filter(Boolean),
-      pillar,
-      priority,
-      createdAt: new Date().toISOString(),
-    };
-    
-    console.log('Saving new idea:', newIdea);
-    // Here you would typically save to your state management or API
-    
-    onClose();
+
+    setLoading(true);
+    try {
+      const ideaData: Omit<ContentIdea, 'id' | 'created_at' | 'updated_at'> = {
+        title: title.trim(),
+        description: description.trim(),
+        category: category || 'General',
+        priority,
+        status: 'research',
+        tags: tags.split(',').map(tag => tag.trim()).filter(Boolean),
+      };
+
+      const savedIdea = await databaseService.createIdea(ideaData);
+
+      if (savedIdea) {
+        console.log('Idea saved successfully:', savedIdea);
+        if (onSave) onSave(savedIdea);
+        onClose();
+      } else {
+        alert('Failed to save idea. Please try again.');
+      }
+    } catch (error) {
+      console.error('Error saving idea:', error);
+      alert('Failed to save idea. Please try again.');
+    } finally {
+      setLoading(false);
+    }
   };
   return (
     <div className="fixed inset-0 bg-black/20 backdrop-blur-sm flex items-center justify-center z-50 p-4">
