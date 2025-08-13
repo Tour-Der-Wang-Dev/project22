@@ -90,7 +90,7 @@ const Ideation = () => {
       {/* Main Content */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 lg:gap-8">
         <div className="lg:col-span-2">
-          <IdeaBoard />
+          <IdeaBoard refreshTrigger={refreshTrigger} />
         </div>
         <div className="mt-6 lg:mt-0">
           <TopicClusters />
@@ -99,7 +99,10 @@ const Ideation = () => {
 
       {/* Idea Capture Modal */}
       {showCapture && (
-        <IdeaCapture onClose={() => setShowCapture(false)} />
+        <IdeaCapture
+          onClose={() => setShowCapture(false)}
+          onSave={handleIdeaSaved}
+        />
       )}
     </div>
   );
