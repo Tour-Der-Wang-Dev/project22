@@ -7,12 +7,13 @@ interface IdeaCaptureProps {
   onSave?: (idea: ContentIdea) => void;
 }
 
-const IdeaCapture: React.FC<IdeaCaptureProps> = ({ onClose }) => {
+const IdeaCapture: React.FC<IdeaCaptureProps> = ({ onClose, onSave }) => {
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const [tags, setTags] = useState('');
-  const [pillar, setPillar] = useState('');
-  const [priority, setPriority] = useState('medium');
+  const [category, setCategory] = useState('');
+  const [priority, setPriority] = useState<'low' | 'medium' | 'high'>('medium');
+  const [loading, setLoading] = useState(false);
 
   const pillars = ['Thought Leadership', 'Product Education', 'Industry Insights', 'Community Building'];
 
