@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { MoreHorizontal, Star, Clock, Tag, RefreshCw } from 'lucide-react';
+import { MoreHorizontal, Star, Clock, Tag, RefreshCw, Lightbulb } from 'lucide-react';
 import { databaseService, ContentIdea } from '../../services/databaseService';
 import { formatDistanceToNow } from 'date-fns';
 
