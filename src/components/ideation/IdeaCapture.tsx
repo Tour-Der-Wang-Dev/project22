@@ -99,16 +99,16 @@ const IdeaCapture: React.FC<IdeaCaptureProps> = ({ onClose, onSave }) => {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div>
               <label className="block text-sm font-medium text-neutral-700 mb-2">
-                Content Pillar
+                Category
               </label>
               <select
-                value={pillar}
-                onChange={(e) => setPillar(e.target.value)}
+                value={category}
+                onChange={(e) => setCategory(e.target.value)}
                 className="w-full px-4 py-3 border border-neutral-200 rounded-xl focus:ring-2 focus:ring-sage/20 focus:border-sage transition-all duration-200"
               >
-                <option value="">Select pillar...</option>
-                {pillars.map((p) => (
-                  <option key={p} value={p}>{p}</option>
+                <option value="">Select category...</option>
+                {categories.map((c) => (
+                  <option key={c} value={c}>{c}</option>
                 ))}
               </select>
             </div>
