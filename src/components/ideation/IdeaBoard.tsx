@@ -1,49 +1,31 @@
-import React from 'react';
-import { MoreHorizontal, Star, Clock, Tag } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { MoreHorizontal, Star, Clock, Tag, RefreshCw } from 'lucide-react';
+import { databaseService, ContentIdea } from '../../services/databaseService';
+import { formatDistanceToNow } from 'date-fns';
 
-const IdeaBoard = () => {
-  const ideas = [
-    {
-      id: 1,
-      title: 'The Future of Remote Work',
-      description: 'Exploring how distributed teams are reshaping the workplace and what it means for company culture.',
-      tags: ['Remote Work', 'Future of Work', 'Culture'],
-      priority: 'high',
-      stage: 'research',
-      pillar: 'Thought Leadership',
-      createdAt: '2 days ago',
-    },
-    {
-      id: 2,
-      title: 'Customer Success Story: TechCorp',
-      description: 'How TechCorp increased productivity by 40% using our platform. Include metrics and testimonials.',
-      tags: ['Case Study', 'Customer Success', 'ROI'],
-      priority: 'medium',
-      stage: 'outline',
-      pillar: 'Product Education',
-      createdAt: '1 week ago',
-    },
-    {
-      id: 3,
-      title: 'AI in Content Marketing',
-      description: 'Comprehensive guide on using AI tools for content creation, optimization, and distribution.',
-      tags: ['AI', 'Content Marketing', 'Tools'],
-      priority: 'high',
-      stage: 'draft',
-      pillar: 'Industry Insights',
-      createdAt: '3 days ago',
-    },
-    {
-      id: 4,
-      title: 'Building Community Around Your Brand',
-      description: 'Strategies for fostering genuine connections and engagement with your audience.',
-      tags: ['Community', 'Engagement', 'Brand'],
-      priority: 'low',
-      stage: 'idea',
-      pillar: 'Community Building',
-      createdAt: '5 days ago',
-    },
-  ];
+interface IdeaBoardProps {
+  refreshTrigger?: number;
+}
+
+const IdeaBoard: React.FC<IdeaBoardProps> = ({ refreshTrigger = 0 }) => {
+  const [ideas, setIdeas] = useState<ContentIdea[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    loadIdeas();
+  }, [refreshTrigger]);
+
+  const loadIdeas = async () => {
+    setLoading(true);
+    try {
+      const ideasData = await databaseService.getIdeas();
+      setIdeas(ideasData);
+    } catch (error) {
+      console.error('Failed to load ideas:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const getPriorityColor = (priority: string) => {
     switch (priority) {
