@@ -7,6 +7,8 @@ import ActivityFeed from '../components/collaboration/ActivityFeed';
 import { useCollaboration } from '../contexts/CollaborationContext';
 
 const Collaboration = () => {
+  const { onlineUsers, recentActivity, notifications, simulateCollaboration } = useCollaboration();
+
   return (
     <div className="max-w-7xl mx-auto px-6 py-8">
       <div className="flex items-center justify-between mb-8">
@@ -14,11 +16,20 @@ const Collaboration = () => {
           <h1 className="text-3xl font-bold text-neutral-900 mb-2">Team Collaboration</h1>
           <p className="text-neutral-600">Work together on content strategy and execution</p>
         </div>
-        
-        <button className="bg-sage text-white px-6 py-3 rounded-xl font-medium hover:bg-sage/90 transition-colors duration-200 flex items-center space-x-2 shadow-soft">
-          <Plus className="w-4 h-4" />
-          <span>Invite Member</span>
-        </button>
+
+        <div className="flex items-center space-x-3">
+          <button
+            onClick={simulateCollaboration}
+            className="bg-blue-600 text-white px-4 py-2 rounded-xl font-medium hover:bg-blue-700 transition-colors duration-200 flex items-center space-x-2"
+          >
+            <Zap className="w-4 h-4" />
+            <span>Simulate Activity</span>
+          </button>
+          <button className="bg-sage text-white px-6 py-3 rounded-xl font-medium hover:bg-sage/90 transition-colors duration-200 flex items-center space-x-2 shadow-soft">
+            <Plus className="w-4 h-4" />
+            <span>Invite Member</span>
+          </button>
+        </div>
       </div>
 
       {/* Team Overview */}
