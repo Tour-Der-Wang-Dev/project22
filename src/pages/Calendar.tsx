@@ -10,10 +10,12 @@ const Calendar = () => {
   const [currentDate, setCurrentDate] = useState(new Date());
   const [showNewContentModal, setShowNewContentModal] = useState(false);
   const [selectedDate, setSelectedDate] = useState<Date | null>(null);
+  const [events, setEvents] = useState<CalendarEvent[]>([]);
+  const [loading, setLoading] = useState(false);
   const [newContentData, setNewContentData] = useState({
     title: '',
     description: '',
-    type: 'blog',
+    type: 'content',
     pillar: '',
     scheduledDate: '',
     scheduledTime: '09:00'
