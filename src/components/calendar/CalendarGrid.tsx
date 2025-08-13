@@ -19,8 +19,15 @@ interface CalendarGridProps {
   onDateClick?: (date: Date) => void;
 }
 
-const CalendarGrid: React.FC<CalendarGridProps> = ({ view, currentDate, onDateClick }) => {
+const CalendarGrid: React.FC<CalendarGridProps> = ({ view, currentDate, events = [], loading = false, onDateClick }) => {
   const [draggedContent, setDraggedContent] = useState<any>(null);
+
+  const getEventsForDate = (date: Date): CalendarEvent[] => {
+    return events.filter(event => {
+      const eventDate = new Date(event.start_date);
+      return isSameDay(eventDate, date);
+    });
+  };
 
   const getDaysInMonth = (date: Date) => {
     const year = date.getFullYear();
