@@ -62,6 +62,13 @@ const IdeaBoard: React.FC<IdeaBoardProps> = ({ refreshTrigger = 0 }) => {
       <div className="flex items-center justify-between mb-6">
         <h2 className="text-lg font-semibold text-neutral-900">Idea Board</h2>
         <div className="flex items-center space-x-2">
+          <button
+            onClick={loadIdeas}
+            className="text-neutral-500 hover:text-neutral-700 transition-colors duration-200"
+            disabled={loading}
+          >
+            <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
+          </button>
           <button className="text-neutral-500 hover:text-neutral-700 transition-colors duration-200">
             <Star className="w-4 h-4" />
           </button>
