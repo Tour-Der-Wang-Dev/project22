@@ -219,10 +219,21 @@ const CalendarDay: React.FC<CalendarDayProps> = ({ date, isCurrentMonth, isToday
         {date.getDate()}
       </div>
 
-      {sampleContent && (
-        <div className="bg-sage/10 text-sage p-1 sm:p-2 rounded-lg text-xs mb-2 border border-sage/20 cursor-pointer hover:bg-sage/20 transition-colors duration-200">
-          <div className="font-medium">{sampleContent.title}</div>
-          <div className="text-sage/70 hidden sm:block">{sampleContent.time}</div>
+      {events.slice(0, 3).map((event, index) => (
+        <div
+          key={event.id || index}
+          className={`p-1 sm:p-2 rounded-lg text-xs mb-1 border cursor-pointer hover:opacity-80 transition-all duration-200 ${getEventColor(event.type)}`}
+        >
+          <div className="font-medium truncate">{event.title}</div>
+          <div className="opacity-70 hidden sm:block text-xs">
+            {format(new Date(event.start_date), 'h:mm a')}
+          </div>
+        </div>
+      ))}
+
+      {events.length > 3 && (
+        <div className="text-xs text-neutral-500 mt-1 cursor-pointer hover:text-neutral-700">
+          +{events.length - 3} more
         </div>
       )}
     </div>
