@@ -100,6 +100,26 @@ const Calendar = () => {
       const createdEvent = await databaseService.createEvent(eventData);
 
       if (createdEvent) {
+        // Add collaboration activity
+        if (currentUser) {
+          addActivity({
+            userId: currentUser.id,
+            userName: currentUser.name,
+            type: 'event_created',
+            description: `Scheduled new content: "${createdEvent.title}"`,
+            targetId: createdEvent.id,
+            targetTitle: createdEvent.title,
+          });
+
+          // Add notification for team
+          addNotification({
+            title: 'Content Scheduled',
+            message: `${currentUser.name} scheduled new content: "${createdEvent.title}"`,
+            type: 'success',
+            actionUrl: '/calendar',
+          });
+        }
+
         alert('Content scheduled successfully!');
         await loadEvents(); // Reload events to show the new one
         handleCloseModal();
