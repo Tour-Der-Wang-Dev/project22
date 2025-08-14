@@ -15,6 +15,7 @@ import Analytics from './pages/Analytics';
 import Collaboration from './pages/Collaboration';
 import SocialMedia from './pages/SocialMedia';
 import AuthPages from './pages/AuthPages';
+import AuthCallback from './pages/AuthCallback';
 
 function AppContent() {
   const { isAuthenticated, loading } = useAuth();
