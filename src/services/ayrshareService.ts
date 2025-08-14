@@ -157,23 +157,18 @@ class AyrshareService {
     }
 
     try {
-      const response = await this.makeRequest(endpoint);
-      return response;
-    } catch (error: any) {
-      console.warn('Ayrshare trending topics not available, using mock data:', error.message);
+      // Use graceful fail for trending topics since it's a non-critical feature
+      const response = await this.makeRequest(endpoint, {}, true);
 
-      // Common scenarios where we should gracefully fallback:
-      // - 403: Plan doesn't include this endpoint
-      // - 404: Endpoint doesn't exist
-      // - 500: Service temporarily unavailable
-      if (error.message?.includes('403') ||
-          error.message?.includes('404') ||
-          error.message?.includes('500')) {
+      // If graceful fail returned null, use mock data
+      if (response === null) {
+        console.warn('Ayrshare trending topics not available in plan, using mock data');
         return this.getMockTrendingTopics(platform);
       }
 
-      // For other errors, still fallback but log more details
-      console.warn('Unexpected Ayrshare error, falling back to mock data');
+      return response;
+    } catch (error: any) {
+      console.warn('Ayrshare trending topics not available, using mock data:', error.message);
       return this.getMockTrendingTopics(platform);
     }
   }
