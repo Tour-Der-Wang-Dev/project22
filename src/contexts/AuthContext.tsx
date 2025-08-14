@@ -8,7 +8,7 @@ interface AuthContextType extends AuthState {
   signOut: () => Promise<{ error?: string }>;
   resetPassword: (email: string) => Promise<{ error?: string }>;
   updatePassword: (newPassword: string) => Promise<{ error?: string }>;
-  updateProfile: (updates: any) => Promise<{ error?: string }>;
+  updateProfile: (updates: Partial<{ full_name?: string; avatar_url?: string; username?: string; company?: string; role?: string; }>) => Promise<{ error?: string }>;
   handleOAuthCallback: () => Promise<{ error?: string }>;
   isAuthenticated: boolean;
 }
@@ -65,7 +65,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
     return await authService.updatePassword(newPassword);
   };
 
-  const updateProfile = async (updates: any) => {
+  const updateProfile = async (updates: Partial<{ full_name?: string; avatar_url?: string; username?: string; company?: string; role?: string; }>) => {
     return await authService.updateProfile(updates);
   };
 
