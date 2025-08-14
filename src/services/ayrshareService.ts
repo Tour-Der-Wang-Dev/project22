@@ -112,7 +112,13 @@ class AyrshareService {
   }
 
   async getPostHistory(limit = 50) {
-    return this.makeRequest(`/history?limit=${limit}`);
+    try {
+      return this.makeRequest(`/history?limit=${limit}`);
+    } catch (error: any) {
+      console.warn('Ayrshare post history not available:', error.message);
+      // Return empty array instead of throwing
+      return [];
+    }
   }
 
   async uploadMedia(file: File) {
