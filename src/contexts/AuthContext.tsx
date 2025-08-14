@@ -4,10 +4,12 @@ import { authService, AuthState, AuthUser, SignUpData, SignInData, OAuthProvider
 interface AuthContextType extends AuthState {
   signUp: (data: SignUpData) => Promise<{ error?: string }>;
   signIn: (data: SignInData) => Promise<{ error?: string }>;
+  signInWithOAuth: (provider: OAuthProvider, options?: OAuthOptions) => Promise<{ error?: string }>;
   signOut: () => Promise<{ error?: string }>;
   resetPassword: (email: string) => Promise<{ error?: string }>;
   updatePassword: (newPassword: string) => Promise<{ error?: string }>;
   updateProfile: (updates: any) => Promise<{ error?: string }>;
+  handleOAuthCallback: () => Promise<{ error?: string }>;
   isAuthenticated: boolean;
 }
 
