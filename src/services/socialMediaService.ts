@@ -90,10 +90,44 @@ class SocialMediaService {
     }
   }
 
-  private async savePostToDatabase(postData: any) {
-    // This would integrate with Supabase to save post data
-    // For now, we'll just log it
-    console.log('Saving post to database:', postData);
+  private async savePostToDatabase(postData: any): Promise<any> {
+    try {
+      const { data: user } = await supabase.auth.getUser();
+
+      if (!user.user) {
+        throw new Error('User not authenticated');
+      }
+
+      const { data, error } = await supabase
+        .from('posts')
+        .insert([
+          {
+            user_id: user.user.id,
+            content: postData.content,
+            platforms: postData.platforms,
+            media_urls: postData.mediaUrls || [],
+            status: postData.status,
+            scheduled_at: postData.scheduledAt,
+            published_at: postData.status === 'published' ? new Date().toISOString() : null,
+            ayrshare_id: postData.ayrshareId,
+            analytics: {},
+          },
+        ])
+        .select()
+        .single();
+
+      if (error) {
+        console.error('Database save error:', error);
+        throw new Error(`Failed to save post: ${error.message}`);
+      }
+
+      console.log('Post saved to database:', data);
+      return data;
+    } catch (error) {
+      console.error('Failed to save post to database:', error);
+      // Don't throw here to prevent breaking the flow, but log the error
+      throw error;
+    }
   }
 
   // Mock method for social interactions - would integrate with actual APIs
