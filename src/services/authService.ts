@@ -35,6 +35,13 @@ export interface AuthResponse {
   error?: string;
 }
 
+export type OAuthProvider = 'google' | 'github' | 'facebook' | 'twitter' | 'linkedin_oidc';
+
+export interface OAuthOptions {
+  redirectTo?: string;
+  scopes?: string;
+}
+
 export interface AuthState {
   user: AuthUser | null;
   session: Session | null;
