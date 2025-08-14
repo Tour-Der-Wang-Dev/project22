@@ -137,7 +137,16 @@ export default function AuthPages({ mode }: AuthPagesProps) {
             </div>
           </div>
         ) : (
-          <form className="mt-8 space-y-6" onSubmit={handleSubmit}>
+          <div className="mt-8 space-y-6">
+            {/* OAuth Buttons */}
+            {mode !== 'reset' && (
+              <OAuthButtons
+                mode={mode}
+                disabled={isSubmitting || loading}
+              />
+            )}
+
+            <form className="space-y-6" onSubmit={handleSubmit}>
             {(localError || error) && (
               <div className="rounded-lg bg-muted-rose/10 p-4">
                 <div className="text-muted-rose text-sm">
@@ -307,6 +316,7 @@ export default function AuthPages({ mode }: AuthPagesProps) {
               </button>
             </div>
           </form>
+          </div>
         )}
       </div>
     </div>
