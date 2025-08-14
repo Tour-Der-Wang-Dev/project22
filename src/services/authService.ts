@@ -1,4 +1,5 @@
-import { supabase } from './supabaseClient';
+import { supabase, isSupabaseConfigured } from './supabaseClient';
+import { mockAuthService } from './mockAuthService';
 import type { User, Session, AuthError } from '@supabase/supabase-js';
 import { handleAuthError, handleSupabaseError, retryOperation, createAppError, logError } from '../utils/errorHandling';
 
