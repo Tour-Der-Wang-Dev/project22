@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
-import { authService, AuthState, AuthUser, SignUpData, SignInData } from '../services/authService';
+import { authService, AuthState, AuthUser, SignUpData, SignInData, OAuthProvider, OAuthOptions } from '../services/authService';
 
 interface AuthContextType extends AuthState {
   signUp: (data: SignUpData) => Promise<{ error?: string }>;
