@@ -16,7 +16,15 @@ const Navigation = () => {
   const location = useLocation();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
-  const navItems = [
+  const toggleMobileMenu = useCallback(() => {
+    setIsMobileMenuOpen(prev => !prev);
+  }, []);
+
+  const closeMobileMenu = useCallback(() => {
+    setIsMobileMenuOpen(false);
+  }, []);
+
+  const navItems = useMemo(() => [
     { path: '/', icon: Home, label: 'Dashboard' },
     { path: '/calendar', icon: Calendar, label: 'Calendar' },
     { path: '/ideation', icon: Lightbulb, label: 'Ideation' },
@@ -25,7 +33,7 @@ const Navigation = () => {
     { path: '/analytics', icon: BarChart3, label: 'Analytics' },
     { path: '/collaboration', icon: Users, label: 'Team' },
     { path: '/social', icon: Share2, label: 'Social' },
-  ];
+  ], []);
 
   return (
     <nav className="bg-white/80 backdrop-blur-sm border-b border-neutral-200/50 sticky top-0 z-50">
