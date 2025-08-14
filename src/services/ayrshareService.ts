@@ -9,7 +9,7 @@ class AyrshareService {
     }
   }
 
-  private async makeRequest(endpoint: string, options: RequestInit = {}) {
+  private async makeRequest(endpoint: string, options: RequestInit = {}, allowGracefulFail: boolean = false) {
     const url = `${this.baseUrl}${endpoint}`;
 
     try {
