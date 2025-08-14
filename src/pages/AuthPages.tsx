@@ -3,6 +3,7 @@ import { useAuth } from '../contexts/AuthContext';
 import { Navigate, useSearchParams } from 'react-router-dom';
 import { Eye, EyeOff, Mail, Lock, User, Building2 } from 'lucide-react';
 import OAuthButtons from '../components/auth/OAuthButtons';
+import OAuthSetupLink from '../components/auth/OAuthSetupLink';
 
 interface AuthPagesProps {
   mode: 'signin' | 'signup' | 'reset';
