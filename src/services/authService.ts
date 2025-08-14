@@ -262,6 +262,11 @@ class AuthService {
   }
 
   async signOut(): Promise<{ error?: string }> {
+    // Use mock service if Supabase is not configured
+    if (!isSupabaseConfigured) {
+      return mockAuthService.signOut();
+    }
+
     try {
       this.updateState({ loading: true, error: null });
 
@@ -272,11 +277,11 @@ class AuthService {
         return { error: error.message };
       }
 
-      this.updateState({ 
-        user: null, 
-        session: null, 
-        loading: false, 
-        error: null 
+      this.updateState({
+        user: null,
+        session: null,
+        loading: false,
+        error: null
       });
       return {};
     } catch (error) {
@@ -490,6 +495,9 @@ class AuthService {
   }
 
   getCurrentUser(): AuthUser | null {
+    if (!isSupabaseConfigured) {
+      return mockAuthService.getCurrentUser();
+    }
     return this.currentState.user;
   }
 
@@ -498,14 +506,23 @@ class AuthService {
   }
 
   getAuthState(): AuthState {
+    if (!isSupabaseConfigured) {
+      return mockAuthService.getAuthState();
+    }
     return this.currentState;
   }
 
   isAuthenticated(): boolean {
+    if (!isSupabaseConfigured) {
+      return mockAuthService.isAuthenticated();
+    }
     return Boolean(this.currentState.user && this.currentState.session);
   }
 
   isLoading(): boolean {
+    if (!isSupabaseConfigured) {
+      return mockAuthService.isLoading();
+    }
     return this.currentState.loading;
   }
 
