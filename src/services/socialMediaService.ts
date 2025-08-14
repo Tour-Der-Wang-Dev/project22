@@ -1,5 +1,7 @@
 import { ayrshareService } from './ayrshareService';
+import { supabase } from './supabaseClient';
 import { SocialPost, SocialAccount, TrendingTopic, SocialInteraction } from '../types/social';
+import type { Database } from '../types/database';
 
 class SocialMediaService {
   async publishPost(postData: {
