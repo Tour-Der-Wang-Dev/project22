@@ -49,6 +49,10 @@ export function AuthProvider({ children }: AuthProviderProps) {
     return { error };
   };
 
+  const signInWithOAuth = async (provider: OAuthProvider, options?: OAuthOptions) => {
+    return await authService.signInWithOAuth(provider, options);
+  };
+
   const signOut = async () => {
     return await authService.signOut();
   };
