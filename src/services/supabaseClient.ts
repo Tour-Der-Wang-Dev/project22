@@ -20,7 +20,7 @@ export const isSupabaseConfigured = !isPlaceholderUrl && !isPlaceholderKey;
 
 // Log configuration status for debugging
 if (!isSupabaseConfigured) {
-  console.warn('⚠��� Supabase not configured - using mock authentication mode');
+  console.warn('⚠️ Supabase not configured - using mock authentication mode');
   console.warn('To configure Supabase:');
   console.warn('1. Create a Supabase project at https://supabase.com');
   console.warn('2. Get your project URL and anon key from Settings > API');
@@ -42,11 +42,15 @@ if (supabaseUrl && !isPlaceholderUrl && (!supabaseUrl.startsWith('https://') || 
 }
 
 // Create Supabase client with proper configuration
-export const supabase: SupabaseClient<Database> = createClient(supabaseUrl, supabaseAnonKey, {
+// Use placeholder values for development if real credentials are not provided
+const clientUrl = isSupabaseConfigured ? supabaseUrl : 'https://demo.supabase.co';
+const clientKey = isSupabaseConfigured ? supabaseAnonKey : 'demo-key';
+
+export const supabase: SupabaseClient<Database> = createClient(clientUrl, clientKey, {
   auth: {
-    autoRefreshToken: true,
-    persistSession: true,
-    detectSessionInUrl: true,
+    autoRefreshToken: isSupabaseConfigured,
+    persistSession: isSupabaseConfigured,
+    detectSessionInUrl: isSupabaseConfigured,
   },
   realtime: {
     params: {
