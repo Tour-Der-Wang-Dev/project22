@@ -30,22 +30,6 @@ class SocialMediaService {
     }
   }
 
-  async getConnectedAccounts(): Promise<SocialAccount[]> {
-    try {
-      const accounts = await ayrshareService.getConnectedAccounts();
-      return accounts.map((account: any) => ({
-        id: account.id,
-        platform: account.platform,
-        username: account.username,
-        profileImage: account.profileImage,
-        isConnected: true,
-        lastSync: new Date().toISOString(),
-      }));
-    } catch (error) {
-      console.error('Failed to fetch connected accounts:', error);
-      return [];
-    }
-  }
 
   async getPostAnalytics(postId: string) {
     try {
