@@ -1,3 +1,5 @@
+import { apiStatusManager } from '../utils/apiStatus';
+
 class AyrshareService {
   private apiKey: string;
   private baseUrl = 'https://app.ayrshare.com/api';
