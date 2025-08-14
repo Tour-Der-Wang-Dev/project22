@@ -99,7 +99,7 @@ const Navigation = () => {
                 <NavLink
                   key={path}
                   to={path}
-                  onClick={() => setIsMobileMenuOpen(false)}
+                  onClick={closeMobileMenu}
                   className={({ isActive }) =>
                     `flex items-center space-x-3 px-3 py-3 rounded-xl text-base font-medium transition-all duration-250 ${
                       isActive
