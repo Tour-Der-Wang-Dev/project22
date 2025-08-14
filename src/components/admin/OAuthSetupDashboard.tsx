@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { getCurrentDeploymentInfo, generateProviderConfig, getProviderSetupUrls, getOAuthRedirectUrl } from '../../config/oauthConfig';
 import { CheckCircle, ExternalLink, Copy, AlertCircle, Settings, Globe } from 'lucide-react';
+import OAuthTestingComponent from './OAuthTester';
 
 interface ProviderStatus {
   configured: boolean;
