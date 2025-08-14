@@ -11,7 +11,7 @@ class AyrshareService {
 
   private async makeRequest(endpoint: string, options: RequestInit = {}) {
     const url = `${this.baseUrl}${endpoint}`;
-    
+
     try {
       const response = await fetch(url, {
         ...options,
@@ -23,12 +23,40 @@ class AyrshareService {
       });
 
       if (!response.ok) {
-        throw new Error(`Ayrshare API error: ${response.status} ${response.statusText}`);
+        let errorMessage = `Ayrshare API error: ${response.status}`;
+
+        // Provide more specific error messages
+        switch (response.status) {
+          case 401:
+            errorMessage = 'Ayrshare API authentication failed - check your API key';
+            break;
+          case 403:
+            errorMessage = 'Ayrshare API access forbidden - this feature may not be available in your plan';
+            break;
+          case 404:
+            errorMessage = 'Ayrshare API endpoint not found - this feature may not be supported';
+            break;
+          case 429:
+            errorMessage = 'Ayrshare API rate limit exceeded - please try again later';
+            break;
+          case 500:
+            errorMessage = 'Ayrshare API server error - service temporarily unavailable';
+            break;
+          default:
+            errorMessage = `Ayrshare API error: ${response.status} ${response.statusText}`;
+        }
+
+        throw new Error(errorMessage);
       }
 
       return await response.json();
     } catch (error) {
-      console.error('Ayrshare API request failed:', error);
+      // Don't log as error for expected scenarios (403, 404)
+      if (error instanceof Error && (error.message.includes('403') || error.message.includes('404'))) {
+        console.warn('Ayrshare API request not available:', error.message);
+      } else {
+        console.error('Ayrshare API request failed:', error);
+      }
       throw error;
     }
   }
