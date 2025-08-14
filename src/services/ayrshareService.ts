@@ -108,7 +108,9 @@ class AyrshareService {
 
   async getConnectedAccounts() {
     try {
-      return this.makeRequest('/profiles');
+      const response = await this.makeRequest('/profiles', {}, true);
+      // If graceful fail returned null, return empty array
+      return response || [];
     } catch (error: any) {
       console.warn('Ayrshare connected accounts not available:', error.message);
       // Return empty array instead of throwing - let the service handle fallback
