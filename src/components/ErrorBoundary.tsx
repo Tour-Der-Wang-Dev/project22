@@ -79,9 +79,9 @@ function DefaultErrorFallback({ error, resetError, errorId }: DefaultErrorFallba
 
   return (
     <div className="min-h-screen bg-cream flex items-center justify-center p-4">
-      <div className="max-w-md w-full bg-white rounded-2xl shadow-medium p-8 text-center">
+      <div className="max-w-md w-full bg-white rounded-2xl shadow-medium p-8 text-center" role="alert" aria-live="assertive">
         <div className="w-16 h-16 bg-muted-rose/10 rounded-full flex items-center justify-center mx-auto mb-6">
-          <AlertTriangle className="w-8 h-8 text-muted-rose" />
+          <AlertTriangle className="w-8 h-8 text-muted-rose" aria-hidden="true" />
         </div>
         
         <h2 className="text-2xl font-bold text-sage mb-4">
