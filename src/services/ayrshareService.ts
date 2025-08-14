@@ -53,6 +53,15 @@ class AyrshareService {
 
       return await response.json();
     } catch (error) {
+      // For non-critical endpoints that can gracefully fail, return null instead of throwing
+      if (allowGracefulFail && error instanceof Error) {
+        const status = (error as any).status;
+        if (status === 403 || status === 404 || status === 500) {
+          console.warn('Ayrshare API request not available (graceful fail):', error.message);
+          return null;
+        }
+      }
+
       // Don't log as error for expected scenarios (403, 404)
       if (error instanceof Error && (error.message.includes('403') || error.message.includes('404'))) {
         console.warn('Ayrshare API request not available:', error.message);
