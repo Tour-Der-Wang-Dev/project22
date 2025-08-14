@@ -73,6 +73,46 @@ class SocialMediaService {
 
   async getPostHistory(): Promise<SocialPost[]> {
     try {
+      const { data: user } = await supabase.auth.getUser();
+
+      if (!user.user) {
+        console.warn('User not authenticated, returning empty post history');
+        return [];
+      }
+
+      const { data, error } = await supabase
+        .from('posts')
+        .select('*')
+        .eq('user_id', user.user.id)
+        .order('created_at', { ascending: false })
+        .limit(50);
+
+      if (error) {
+        console.error('Failed to fetch post history from database:', error);
+        // Fall back to Ayrshare if database fails
+        return this.getAyrshareHistory();
+      }
+
+      return data.map((post: any) => ({
+        id: post.id,
+        content: post.content,
+        platforms: post.platforms,
+        mediaUrls: post.media_urls,
+        publishedAt: post.published_at,
+        scheduledAt: post.scheduled_at,
+        status: post.status,
+        analytics: post.analytics,
+        createdAt: post.created_at,
+        updatedAt: post.updated_at,
+      }));
+    } catch (error) {
+      console.error('Failed to fetch post history:', error);
+      return [];
+    }
+  }
+
+  private async getAyrshareHistory(): Promise<SocialPost[]> {
+    try {
       const history = await ayrshareService.getPostHistory();
       return history.map((post: any) => ({
         id: post.id,
@@ -85,7 +125,7 @@ class SocialMediaService {
         updatedAt: post.updatedAt,
       }));
     } catch (error) {
-      console.error('Failed to fetch post history:', error);
+      console.error('Failed to fetch Ayrshare history:', error);
       return [];
     }
   }
