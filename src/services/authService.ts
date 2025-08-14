@@ -60,6 +60,11 @@ class AuthService {
   };
 
   constructor() {
+    // Use mock service if Supabase is not configured
+    if (!isSupabaseConfigured) {
+      console.warn('🔄 Using mock authentication service for development');
+      return;
+    }
     this.initializeAuth();
   }
 
