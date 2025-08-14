@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
-import { TrendingUp, TrendingDown, Hash, BarChart3, RefreshCw } from 'lucide-react';
+import { TrendingUp, TrendingDown, Hash, BarChart3, RefreshCw, Info } from 'lucide-react';
 import { useSocialMedia } from '../../contexts/SocialMediaContext';
 import { TrendingTopic } from '../../types/social';
+import { shouldShowFallbackNotice } from '../../utils/apiStatus';
 
 const TrendAnalytics: React.FC = () => {
   const { state, fetchTrends } = useSocialMedia();
