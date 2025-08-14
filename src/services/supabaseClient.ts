@@ -82,6 +82,6 @@ export const healthCheck = async (): Promise<{ status: 'healthy' | 'unhealthy'; 
 };
 
 // Export connection status
-export const isConfigured = Boolean(supabaseUrl && supabaseAnonKey);
+export const isConfigured = isSupabaseConfigured;
 
 export default supabase;
