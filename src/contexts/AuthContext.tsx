@@ -69,14 +69,20 @@ export function AuthProvider({ children }: AuthProviderProps) {
     return await authService.updateProfile(updates);
   };
 
+  const handleOAuthCallback = async () => {
+    return await authService.handleOAuthCallback();
+  };
+
   const contextValue: AuthContextType = {
     ...authState,
     signUp,
     signIn,
+    signInWithOAuth,
     signOut,
     resetPassword,
     updatePassword,
     updateProfile,
+    handleOAuthCallback,
     isAuthenticated: authService.isAuthenticated(),
   };
 
