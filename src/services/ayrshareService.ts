@@ -96,12 +96,33 @@ class AyrshareService {
 
   async getTrendingTopics(platform?: string) {
     // Note: This would depend on Ayrshare's actual trending topics endpoint
-    // For now, we'll simulate this functionality
+    // Many Ayrshare plans don't include trending topics, so we fallback to mock data
     const endpoint = platform ? `/trending?platform=${platform}` : '/trending';
+
+    // If no API key, immediately return mock data
+    if (!this.apiKey) {
+      console.warn('Ayrshare API key not configured, using mock trending topics');
+      return this.getMockTrendingTopics(platform);
+    }
+
     try {
-      return this.makeRequest(endpoint);
-    } catch (error) {
-      // Fallback to mock data if endpoint doesn't exist
+      const response = await this.makeRequest(endpoint);
+      return response;
+    } catch (error: any) {
+      console.warn('Ayrshare trending topics not available, using mock data:', error.message);
+
+      // Common scenarios where we should gracefully fallback:
+      // - 403: Plan doesn't include this endpoint
+      // - 404: Endpoint doesn't exist
+      // - 500: Service temporarily unavailable
+      if (error.message?.includes('403') ||
+          error.message?.includes('404') ||
+          error.message?.includes('500')) {
+        return this.getMockTrendingTopics(platform);
+      }
+
+      // For other errors, still fallback but log more details
+      console.warn('Unexpected Ayrshare error, falling back to mock data');
       return this.getMockTrendingTopics(platform);
     }
   }
