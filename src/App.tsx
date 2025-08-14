@@ -17,6 +17,7 @@ import SocialMedia from './pages/SocialMedia';
 import AuthPages from './pages/AuthPages';
 import AuthCallback from './pages/AuthCallback';
 import OAuthSetup from './pages/OAuthSetup';
+import SystemTests from './pages/SystemTests';
 
 function AppContent() {
   const { isAuthenticated, loading } = useAuth();
