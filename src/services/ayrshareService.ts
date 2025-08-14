@@ -96,7 +96,13 @@ class AyrshareService {
   }
 
   async getConnectedAccounts() {
-    return this.makeRequest('/profiles');
+    try {
+      return this.makeRequest('/profiles');
+    } catch (error: any) {
+      console.warn('Ayrshare connected accounts not available:', error.message);
+      // Return empty array instead of throwing - let the service handle fallback
+      return [];
+    }
   }
 
   async deletePost(postId: string) {
