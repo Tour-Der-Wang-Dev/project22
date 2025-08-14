@@ -60,6 +60,8 @@ class AyrshareService {
         const status = (error as any).status;
         if (status === 403 || status === 404 || status === 500) {
           console.warn('Ayrshare API request not available (graceful fail):', error.message);
+          // Update API status for this endpoint
+          apiStatusManager.updateAyrshareStatus(endpoint, false, error.message);
           return null;
         }
       }
