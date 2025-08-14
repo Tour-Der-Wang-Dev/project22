@@ -46,7 +46,9 @@ class AyrshareService {
             errorMessage = `Ayrshare API error: ${response.status} ${response.statusText}`;
         }
 
-        throw new Error(errorMessage);
+        const error = new Error(errorMessage);
+        error.status = response.status;
+        throw error;
       }
 
       return await response.json();
