@@ -41,6 +41,7 @@ function AppContent() {
           <Route path="/auth/reset" element={<AuthPages mode="reset" />} />
           <Route path="/auth/callback" element={<AuthCallback />} />
           <Route path="/oauth-setup" element={<OAuthSetup />} />
+          <Route path="/system-tests" element={<SystemTests />} />
 
           {/* Protected routes */}
           {isAuthenticated ? (
