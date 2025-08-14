@@ -60,15 +60,17 @@ function AppContent() {
 
 function App() {
   return (
-    <AuthProvider>
-      <DndProvider backend={HTML5Backend}>
-        <SocialMediaProvider>
-          <Router>
-            <AppContent />
-          </Router>
-        </SocialMediaProvider>
-      </DndProvider>
-    </AuthProvider>
+    <ErrorBoundary>
+      <AuthProvider>
+        <DndProvider backend={HTML5Backend}>
+          <SocialMediaProvider>
+            <Router>
+              <AppContent />
+            </Router>
+          </SocialMediaProvider>
+        </DndProvider>
+      </AuthProvider>
+    </ErrorBoundary>
   );
 }
 
