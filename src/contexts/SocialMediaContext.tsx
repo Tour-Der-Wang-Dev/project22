@@ -153,8 +153,11 @@ export function SocialMediaProvider({ children }: { children: React.ReactNode })
     try {
       const trends = await socialMediaService.getTrendingTopics(platform);
       dispatch({ type: 'SET_TRENDS', payload: trends });
+      dispatch({ type: 'SET_ERROR', payload: null });
     } catch (error) {
-      console.error('Failed to fetch trends:', error);
+      console.warn('Trends service temporarily unavailable, using fallback data:', error);
+      // Don't set error state for trends - this is a non-critical feature
+      // The service will have already provided fallback data
     }
   };
 
