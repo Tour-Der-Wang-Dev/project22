@@ -261,45 +261,147 @@ class SocialMediaService {
 
   async getConnectedAccounts(): Promise<SocialAccount[]> {
     try {
-      const accounts = await ayrshareService.getConnectedAccounts();
-      return accounts.map((account: any) => ({
+      const { data: user } = await supabase.auth.getUser();
+
+      if (!user.user) {
+        console.warn('User not authenticated, returning empty accounts');
+        return [];
+      }
+
+      // First try to get from database
+      const { data: dbAccounts, error: dbError } = await supabase
+        .from('social_accounts')
+        .select('*')
+        .eq('user_id', user.user.id)
+        .eq('is_active', true);
+
+      if (dbError) {
+        console.error('Failed to fetch accounts from database:', dbError);
+      }
+
+      // Try to get from Ayrshare and sync with database
+      let ayrshareAccounts: any[] = [];
+      try {
+        ayrshareAccounts = await ayrshareService.getConnectedAccounts();
+
+        // Sync Ayrshare accounts to database
+        if (ayrshareAccounts.length > 0) {
+          await this.syncAccountsToDatabase(ayrshareAccounts, user.user.id);
+        }
+      } catch (ayrshareError) {
+        console.warn('Failed to fetch from Ayrshare:', ayrshareError);
+      }
+
+      // Combine database accounts with Ayrshare data
+      const combinedAccounts = this.combineAccountData(dbAccounts || [], ayrshareAccounts);
+
+      // If no accounts found, return demo data for UI testing
+      if (combinedAccounts.length === 0) {
+        return this.getDemoAccounts();
+      }
+
+      return combinedAccounts;
+    } catch (error) {
+      console.error('Failed to fetch connected accounts:', error);
+      return this.getDemoAccounts();
+    }
+  }
+
+  private async syncAccountsToDatabase(ayrshareAccounts: any[], userId: string): Promise<void> {
+    try {
+      const accountsToSync = ayrshareAccounts.map(account => ({
+        user_id: userId,
+        platform: account.platform,
+        account_id: account.id,
+        username: account.username,
+        profile_image: account.profileImage,
+        is_active: true,
+        last_sync: new Date().toISOString(),
+      }));
+
+      const { error } = await supabase
+        .from('social_accounts')
+        .upsert(accountsToSync, {
+          onConflict: 'user_id,platform,account_id',
+        });
+
+      if (error) {
+        console.error('Failed to sync accounts to database:', error);
+      }
+    } catch (error) {
+      console.error('Error syncing accounts:', error);
+    }
+  }
+
+  private combineAccountData(dbAccounts: any[], ayrshareAccounts: any[]): SocialAccount[] {
+    const accountMap = new Map();
+
+    // Add database accounts
+    dbAccounts.forEach(account => {
+      accountMap.set(`${account.platform}-${account.account_id}`, {
         id: account.id,
         platform: account.platform,
         username: account.username,
-        profileImage: account.profileImage,
+        profileImage: account.profile_image,
+        isConnected: account.is_active,
+        lastSync: account.last_sync,
+      });
+    });
+
+    // Update with Ayrshare data
+    ayrshareAccounts.forEach(account => {
+      const key = `${account.platform}-${account.id}`;
+      if (accountMap.has(key)) {
+        const existing = accountMap.get(key);
+        accountMap.set(key, {
+          ...existing,
+          username: account.username,
+          profileImage: account.profileImage,
+          isConnected: true,
+          lastSync: new Date().toISOString(),
+        });
+      } else {
+        accountMap.set(key, {
+          id: account.id,
+          platform: account.platform,
+          username: account.username,
+          profileImage: account.profileImage,
+          isConnected: true,
+          lastSync: new Date().toISOString(),
+        });
+      }
+    });
+
+    return Array.from(accountMap.values());
+  }
+
+  private getDemoAccounts(): SocialAccount[] {
+    return [
+      {
+        id: '1',
+        platform: 'twitter',
+        username: '@yourcompany',
+        profileImage: 'https://images.pexels.com/photos/267350/pexels-photo-267350.jpeg?auto=compress&cs=tinysrgb&w=100',
         isConnected: true,
         lastSync: new Date().toISOString(),
-      }));
-    } catch (error) {
-      console.error('Failed to fetch connected accounts:', error);
-      // Return mock data for demo
-      return [
-        {
-          id: '1',
-          platform: 'twitter',
-          username: '@yourcompany',
-          profileImage: 'https://images.pexels.com/photos/267350/pexels-photo-267350.jpeg?auto=compress&cs=tinysrgb&w=100',
-          isConnected: true,
-          lastSync: new Date().toISOString(),
-        },
-        {
-          id: '2',
-          platform: 'linkedin',
-          username: 'Your Company',
-          profileImage: 'https://images.pexels.com/photos/267350/pexels-photo-267350.jpeg?auto=compress&cs=tinysrgb&w=100',
-          isConnected: true,
-          lastSync: new Date().toISOString(),
-        },
-        {
-          id: '3',
-          platform: 'instagram',
-          username: '@yourcompany',
-          profileImage: 'https://images.pexels.com/photos/267350/pexels-photo-267350.jpeg?auto=compress&cs=tinysrgb&w=100',
-          isConnected: false,
-          lastSync: undefined,
-        },
-      ];
-    }
+      },
+      {
+        id: '2',
+        platform: 'linkedin',
+        username: 'Your Company',
+        profileImage: 'https://images.pexels.com/photos/267350/pexels-photo-267350.jpeg?auto=compress&cs=tinysrgb&w=100',
+        isConnected: true,
+        lastSync: new Date().toISOString(),
+      },
+      {
+        id: '3',
+        platform: 'instagram',
+        username: '@yourcompany',
+        profileImage: 'https://images.pexels.com/photos/267350/pexels-photo-267350.jpeg?auto=compress&cs=tinysrgb&w=100',
+        isConnected: false,
+        lastSync: undefined,
+      },
+    ];
   }
 }
 
