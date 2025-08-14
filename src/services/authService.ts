@@ -156,40 +156,58 @@ class AuthService {
     try {
       this.updateState({ loading: true, error: null });
 
-      const { data, error } = await supabase.auth.signUp({
-        email,
-        password,
-        options: {
-          data: {
-            full_name: fullName,
-            company,
+      // Validate input
+      if (!email || !password) {
+        throw new Error('Email and password are required');
+      }
+
+      if (password.length < 6) {
+        throw new Error('Password must be at least 6 characters long');
+      }
+
+      const { data, error } = await retryOperation(async () => {
+        return await supabase.auth.signUp({
+          email,
+          password,
+          options: {
+            data: {
+              full_name: fullName,
+              company,
+            },
           },
-        },
-      });
+        });
+      }, 2, 1000);
 
       if (error) {
-        this.updateState({ loading: false, error: error.message });
-        return { user: null, session: null, error: error.message };
+        handleAuthError(error, 'signUp');
       }
 
       // Create user profile if sign up was successful
       if (data.user && !error) {
-        await this.createUserProfile(data.user.id, {
-          full_name: fullName,
-          company,
-        });
+        try {
+          await this.createUserProfile(data.user.id, {
+            full_name: fullName,
+            company,
+          });
+        } catch (profileError) {
+          // Log but don't fail the sign up if profile creation fails
+          const appError = createAppError(profileError, 'Create user profile');
+          logError(appError, 'signUp');
+          console.warn('Failed to create user profile, but sign up succeeded');
+        }
       }
 
       this.updateState({ loading: false });
-      return { 
-        user: data.user as AuthUser, 
-        session: data.session, 
-        error: undefined 
+      return {
+        user: data.user as AuthUser,
+        session: data.session,
+        error: undefined
       };
     } catch (error) {
-      const errorMessage = error instanceof Error ? error.message : 'Sign up failed';
-      this.updateState({ loading: false, error: errorMessage });
-      return { user: null, session: null, error: errorMessage };
+      const appError = createAppError(error, 'Sign up');
+      logError(appError, 'authService.signUp');
+      this.updateState({ loading: false, error: appError.message });
+      return { user: null, session: null, error: appError.message };
     }
   }
 
