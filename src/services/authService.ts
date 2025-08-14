@@ -225,6 +225,11 @@ class AuthService {
   }
 
   async signIn({ email, password }: SignInData): Promise<AuthResponse> {
+    // Use mock service if Supabase is not configured
+    if (!isSupabaseConfigured) {
+      return mockAuthService.signIn({ email, password });
+    }
+
     try {
       this.updateState({ loading: true, error: null });
 
@@ -239,10 +244,10 @@ class AuthService {
       }
 
       this.updateState({ loading: false });
-      return { 
-        user: data.user as AuthUser, 
-        session: data.session, 
-        error: undefined 
+      return {
+        user: data.user as AuthUser,
+        session: data.session,
+        error: undefined
       };
     } catch (error) {
       const errorMessage = error instanceof Error ? error.message : 'Sign in failed';
