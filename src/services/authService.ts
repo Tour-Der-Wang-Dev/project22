@@ -1,5 +1,6 @@
 import { supabase } from './supabaseClient';
 import type { User, Session, AuthError } from '@supabase/supabase-js';
+import { handleAuthError, handleSupabaseError, retryOperation, createAppError, logError } from '../utils/errorHandling';
 
 export interface AuthUser extends User {
   profile?: UserProfile;
