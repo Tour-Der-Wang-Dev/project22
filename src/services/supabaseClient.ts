@@ -4,15 +4,38 @@ import { Database } from '../types/database';
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
 const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
 
-// Validate required environment variables
-if (!supabaseUrl || !supabaseAnonKey) {
+// Check if credentials are placeholder values or missing
+const isPlaceholderUrl = !supabaseUrl ||
+  supabaseUrl.includes('your-project-id') ||
+  supabaseUrl.includes('placeholder') ||
+  supabaseUrl === 'https://your-project-id.supabase.co';
+
+const isPlaceholderKey = !supabaseAnonKey ||
+  supabaseAnonKey.includes('your_anon_key') ||
+  supabaseAnonKey.includes('placeholder') ||
+  supabaseAnonKey === 'your_anon_key_here';
+
+// Export configuration status
+export const isSupabaseConfigured = !isPlaceholderUrl && !isPlaceholderKey;
+
+// Log configuration status for debugging
+if (!isSupabaseConfigured) {
+  console.warn('⚠��� Supabase not configured - using mock authentication mode');
+  console.warn('To configure Supabase:');
+  console.warn('1. Create a Supabase project at https://supabase.com');
+  console.warn('2. Get your project URL and anon key from Settings > API');
+  console.warn('3. Update your .env file with the real credentials');
+}
+
+// Validate required environment variables (only if not in development mode)
+if (!isSupabaseConfigured && import.meta.env.PROD) {
   throw new Error(
     'Missing Supabase credentials. Please configure VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY in your environment variables.'
   );
 }
 
-// Validate URL format
-if (!supabaseUrl.startsWith('https://') || !supabaseUrl.includes('.supabase.co')) {
+// Validate URL format (only for real URLs)
+if (supabaseUrl && !isPlaceholderUrl && (!supabaseUrl.startsWith('https://') || !supabaseUrl.includes('.supabase.co'))) {
   throw new Error(
     'Invalid Supabase URL format. Expected format: https://your-project.supabase.co'
   );
