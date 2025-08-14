@@ -227,6 +227,38 @@ class SocialMediaService {
     ];
   }
 
+  async deletePost(postId: string): Promise<void> {
+    try {
+      const { data: user } = await supabase.auth.getUser();
+
+      if (!user.user) {
+        throw new Error('User not authenticated');
+      }
+
+      // Delete from database first
+      const { error: dbError } = await supabase
+        .from('posts')
+        .delete()
+        .eq('id', postId)
+        .eq('user_id', user.user.id);
+
+      if (dbError) {
+        console.error('Failed to delete post from database:', dbError);
+        // Continue with Ayrshare deletion even if database deletion fails
+      }
+
+      // Try to delete from Ayrshare if it has an ayrshare_id
+      try {
+        await ayrshareService.deletePost(postId);
+      } catch (ayrshareError) {
+        console.warn('Failed to delete from Ayrshare (post may not exist there):', ayrshareError);
+      }
+    } catch (error) {
+      console.error('Failed to delete post:', error);
+      throw error;
+    }
+  }
+
   async getConnectedAccounts(): Promise<SocialAccount[]> {
     try {
       const accounts = await ayrshareService.getConnectedAccounts();
