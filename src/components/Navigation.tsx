@@ -81,7 +81,12 @@ const Navigation = () => {
         
         {/* Mobile Navigation Menu */}
         {isMobileMenuOpen && (
-          <div className="md:hidden border-t border-neutral-200/50 bg-white/95 backdrop-blur-sm">
+          <div
+            id="mobile-menu"
+            className="md:hidden border-t border-neutral-200/50 bg-white/95 backdrop-blur-sm"
+            role="menu"
+            aria-labelledby="mobile-menu-button"
+          >
             <div className="px-2 pt-2 pb-3 space-y-1">
               {navItems.map(({ path, icon: Icon, label }) => (
                 <NavLink
