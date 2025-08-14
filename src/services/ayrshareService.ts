@@ -126,7 +126,9 @@ class AyrshareService {
 
   async getPostHistory(limit = 50) {
     try {
-      return this.makeRequest(`/history?limit=${limit}`);
+      const response = await this.makeRequest(`/history?limit=${limit}`, {}, true);
+      // If graceful fail returned null, return empty array
+      return response || [];
     } catch (error: any) {
       console.warn('Ayrshare post history not available:', error.message);
       // Return empty array instead of throwing
