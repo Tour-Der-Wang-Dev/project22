@@ -282,6 +282,11 @@ export default function OAuthSetupDashboard() {
           </div>
         </div>
       </div>
+
+      {/* OAuth Testing Section */}
+      <div className="bg-white rounded-xl shadow-soft p-6">
+        <OAuthTestingComponent />
+      </div>
     </div>
   );
 }
