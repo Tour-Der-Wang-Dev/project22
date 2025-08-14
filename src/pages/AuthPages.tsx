@@ -141,10 +141,13 @@ export default function AuthPages({ mode }: AuthPagesProps) {
           <div className="mt-8 space-y-6">
             {/* OAuth Buttons */}
             {mode !== 'reset' && (
-              <OAuthButtons
-                mode={mode}
-                disabled={isSubmitting || loading}
-              />
+              <>
+                <OAuthButtons
+                  mode={mode}
+                  disabled={isSubmitting || loading}
+                />
+                <OAuthSetupLink />
+              </>
             )}
 
             <form className="space-y-6" onSubmit={handleSubmit}>
