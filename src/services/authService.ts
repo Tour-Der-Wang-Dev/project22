@@ -332,9 +332,122 @@ class AuthService {
 
       return {};
     } catch (error) {
-      return { 
-        error: error instanceof Error ? error.message : 'Profile update failed' 
+      return {
+        error: error instanceof Error ? error.message : 'Profile update failed'
       };
+    }
+  }
+
+  async signInWithOAuth(provider: OAuthProvider, options?: OAuthOptions): Promise<{ error?: string }> {
+    try {
+      this.updateState({ loading: true, error: null });
+
+      const redirectTo = options?.redirectTo || `${window.location.origin}/auth/callback`;
+
+      const { data, error } = await supabase.auth.signInWithOAuth({
+        provider,
+        options: {
+          redirectTo,
+          scopes: options?.scopes,
+        },
+      });
+
+      if (error) {
+        handleAuthError(error, 'OAuth sign in');
+      }
+
+      // Note: OAuth will redirect, so we don't update state here
+      return {};
+    } catch (error) {
+      const appError = createAppError(error, 'OAuth sign in');
+      logError(appError, 'authService.signInWithOAuth');
+      this.updateState({ loading: false, error: appError.message });
+      return { error: appError.message };
+    }
+  }
+
+  async handleOAuthCallback(): Promise<{ error?: string }> {
+    try {
+      this.updateState({ loading: true, error: null });
+
+      const { data, error } = await supabase.auth.getSession();
+
+      if (error) {
+        handleAuthError(error, 'OAuth callback');
+      }
+
+      if (data.session?.user) {
+        // Create or update user profile for OAuth users
+        await this.handleOAuthUserProfile(data.session.user);
+
+        const profile = await this.fetchUserProfile(data.session.user.id);
+        this.updateState({
+          user: { ...data.session.user, profile } as AuthUser,
+          session: data.session,
+          loading: false,
+          error: null,
+        });
+      } else {
+        this.updateState({
+          user: null,
+          session: null,
+          loading: false,
+          error: null,
+        });
+      }
+
+      return {};
+    } catch (error) {
+      const appError = createAppError(error, 'OAuth callback');
+      logError(appError, 'authService.handleOAuthCallback');
+      this.updateState({ loading: false, error: appError.message });
+      return { error: appError.message };
+    }
+  }
+
+  private async handleOAuthUserProfile(user: User): Promise<void> {
+    try {
+      // Check if profile exists
+      const { data: existingProfile } = await supabase
+        .from('user_profiles')
+        .select('*')
+        .eq('id', user.id)
+        .single();
+
+      if (!existingProfile) {
+        // Create profile for OAuth user
+        const { error } = await supabase
+          .from('user_profiles')
+          .insert([
+            {
+              id: user.id,
+              full_name: user.user_metadata?.full_name || user.user_metadata?.name,
+              avatar_url: user.user_metadata?.avatar_url || user.user_metadata?.picture,
+              username: user.user_metadata?.preferred_username || user.user_metadata?.user_name,
+              created_at: new Date().toISOString(),
+              updated_at: new Date().toISOString(),
+            },
+          ]);
+
+        if (error) {
+          console.error('Failed to create OAuth user profile:', error);
+        }
+      } else {
+        // Update existing profile with OAuth data
+        const { error } = await supabase
+          .from('user_profiles')
+          .update({
+            avatar_url: user.user_metadata?.avatar_url || user.user_metadata?.picture || existingProfile.avatar_url,
+            updated_at: new Date().toISOString(),
+          })
+          .eq('id', user.id);
+
+        if (error) {
+          console.error('Failed to update OAuth user profile:', error);
+        }
+      }
+    } catch (error) {
+      console.error('Error handling OAuth user profile:', error);
     }
   }
 
