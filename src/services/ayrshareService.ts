@@ -14,12 +14,18 @@ class AyrshareService {
   private async makeRequest(endpoint: string, options: RequestInit = {}, allowGracefulFail: boolean = false) {
     const url = `${this.baseUrl}${endpoint}`;
 
+    // Validate endpoint to prevent SSRF attacks
+    if (!endpoint.startsWith('/')) {
+      throw new Error('Invalid endpoint: must start with /');
+    }
+
     try {
       const response = await fetch(url, {
         ...options,
         headers: {
           'Content-Type': 'application/json',
           'Authorization': `Bearer ${this.apiKey}`,
+          'X-Requested-With': 'XMLHttpRequest', // CSRF protection
           ...options.headers,
         },
       });
