@@ -1,3 +1,5 @@
+import { apiStatusManager } from '../utils/apiStatus';
+
 class AyrshareService {
   private apiKey: string;
   private baseUrl = 'https://app.ayrshare.com/api';
@@ -9,26 +11,73 @@ class AyrshareService {
     }
   }
 
-  private async makeRequest(endpoint: string, options: RequestInit = {}) {
+  private async makeRequest(endpoint: string, options: RequestInit = {}, allowGracefulFail: boolean = false) {
     const url = `${this.baseUrl}${endpoint}`;
-    
+
+    // Validate endpoint to prevent SSRF attacks
+    if (!endpoint.startsWith('/')) {
+      throw new Error('Invalid endpoint: must start with /');
+    }
+
     try {
       const response = await fetch(url, {
         ...options,
         headers: {
           'Content-Type': 'application/json',
           'Authorization': `Bearer ${this.apiKey}`,
+          'X-Requested-With': 'XMLHttpRequest', // CSRF protection
           ...options.headers,
         },
       });
 
       if (!response.ok) {
-        throw new Error(`Ayrshare API error: ${response.status} ${response.statusText}`);
+        let errorMessage = `Ayrshare API error: ${response.status}`;
+
+        // Provide more specific error messages
+        switch (response.status) {
+          case 401:
+            errorMessage = 'Ayrshare API authentication failed - check your API key';
+            break;
+          case 403:
+            errorMessage = 'Ayrshare API access forbidden - this feature may not be available in your plan';
+            break;
+          case 404:
+            errorMessage = 'Ayrshare API endpoint not found - this feature may not be supported';
+            break;
+          case 429:
+            errorMessage = 'Ayrshare API rate limit exceeded - please try again later';
+            break;
+          case 500:
+            errorMessage = 'Ayrshare API server error - service temporarily unavailable';
+            break;
+          default:
+            errorMessage = `Ayrshare API error: ${response.status} ${response.statusText}`;
+        }
+
+        const error = new Error(errorMessage);
+        error.status = response.status;
+        throw error;
       }
 
       return await response.json();
     } catch (error) {
-      console.error('Ayrshare API request failed:', error);
+      // For non-critical endpoints that can gracefully fail, return null instead of throwing
+      if (allowGracefulFail && error instanceof Error) {
+        const status = (error as any).status;
+        if (status === 403 || status === 404 || status === 500) {
+          console.warn('Ayrshare API request not available (graceful fail):', error.message);
+          // Update API status for this endpoint
+          apiStatusManager.updateAyrshareStatus(endpoint, false, error.message);
+          return null;
+        }
+      }
+
+      // Don't log as error for expected scenarios (403, 404)
+      if (error instanceof Error && (error.message.includes('403') || error.message.includes('404'))) {
+        console.warn('Ayrshare API request not available:', error.message);
+      } else {
+        console.error('Ayrshare API request failed:', error);
+      }
       throw error;
     }
   }
@@ -68,7 +117,15 @@ class AyrshareService {
   }
 
   async getConnectedAccounts() {
-    return this.makeRequest('/profiles');
+    try {
+      const response = await this.makeRequest('/profiles', {}, true);
+      // If graceful fail returned null, return empty array
+      return response || [];
+    } catch (error: any) {
+      console.warn('Ayrshare connected accounts not available:', error.message);
+      // Return empty array instead of throwing - let the service handle fallback
+      return [];
+    }
   }
 
   async deletePost(postId: string) {
@@ -78,7 +135,15 @@ class AyrshareService {
   }
 
   async getPostHistory(limit = 50) {
-    return this.makeRequest(`/history?limit=${limit}`);
+    try {
+      const response = await this.makeRequest(`/history?limit=${limit}`, {}, true);
+      // If graceful fail returned null, return empty array
+      return response || [];
+    } catch (error: any) {
+      console.warn('Ayrshare post history not available:', error.message);
+      // Return empty array instead of throwing
+      return [];
+    }
   }
 
   async uploadMedia(file: File) {
@@ -96,12 +161,28 @@ class AyrshareService {
 
   async getTrendingTopics(platform?: string) {
     // Note: This would depend on Ayrshare's actual trending topics endpoint
-    // For now, we'll simulate this functionality
+    // Many Ayrshare plans don't include trending topics, so we fallback to mock data
     const endpoint = platform ? `/trending?platform=${platform}` : '/trending';
+
+    // If no API key, immediately return mock data
+    if (!this.apiKey) {
+      console.warn('Ayrshare API key not configured, using mock trending topics');
+      return this.getMockTrendingTopics(platform);
+    }
+
     try {
-      return this.makeRequest(endpoint);
-    } catch (error) {
-      // Fallback to mock data if endpoint doesn't exist
+      // Use graceful fail for trending topics since it's a non-critical feature
+      const response = await this.makeRequest(endpoint, {}, true);
+
+      // If graceful fail returned null, use mock data
+      if (response === null) {
+        console.warn('Ayrshare trending topics not available in plan, using mock data');
+        return this.getMockTrendingTopics(platform);
+      }
+
+      return response;
+    } catch (error: any) {
+      console.warn('Ayrshare trending topics not available, using mock data:', error.message);
       return this.getMockTrendingTopics(platform);
     }
   }
