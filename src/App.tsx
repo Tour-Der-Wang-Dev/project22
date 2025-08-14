@@ -39,6 +39,7 @@ function AppContent() {
           <Route path="/auth/signup" element={<AuthPages mode="signup" />} />
           <Route path="/auth/reset" element={<AuthPages mode="reset" />} />
           <Route path="/auth/callback" element={<AuthCallback />} />
+          <Route path="/oauth-setup" element={<OAuthSetup />} />
 
           {/* Protected routes */}
           {isAuthenticated ? (
