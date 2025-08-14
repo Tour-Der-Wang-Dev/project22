@@ -166,6 +166,11 @@ class AuthService {
   }
 
   async signUp({ email, password, fullName, company }: SignUpData): Promise<AuthResponse> {
+    // Use mock service if Supabase is not configured
+    if (!isSupabaseConfigured) {
+      return mockAuthService.signUp({ email, password, fullName, company });
+    }
+
     try {
       this.updateState({ loading: true, error: null });
 
